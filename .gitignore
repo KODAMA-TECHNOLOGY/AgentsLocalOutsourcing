@@ -1,0 +1,20 @@
+# Built binaries & compiler artifacts
+*.exe
+*.obj
+*.o
+
+# Machine-local config, logs, PID files & backups
+agent.config.json
+*.bak
+*.log
+*.pid
+
+# Runtime & transient directories
+kobold-temp/
+sessions/
+.local-agent/
+__pycache__/
+.pytest_cache/
+
+# Machine-specific pre-Harness screenshots
+docs/gui-*.png

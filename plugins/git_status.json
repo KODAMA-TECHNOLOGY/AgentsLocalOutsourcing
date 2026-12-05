@@ -1,0 +1,12 @@
+{
+  "name": "git_status",
+  "description": "Show concise git status for the workspace.",
+  "command": "git",
+  "args": ["status", "--short"],
+  "timeout_ms": 30000,
+  "parameters": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

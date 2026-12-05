@@ -1,0 +1,59 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 1145,
+    "api_key": "",
+    "allow_no_auth_on_lan": false
+  },
+  "harness": {
+    "path": "C:\\Program Files\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+    "args": "",
+    "profile": "local-agent-cli",
+    "reasoning_effort": "inherit",
+    "prompt_prefix": "",
+    "prompt_suffix": ""
+  },
+  "backend": "harness",
+  "caller_instructions": "Delegate a focused task to the local Harness agent using dsh-agent ask, stdin for long text, or the HTTP endpoint on port 1145. Use --detail final by default. Reuse the returned Harness session with --session. For input files use --files-json with local workspace paths, or upload bytes using files put / PUT /api/files, then include returned paths. Read files metadata in the result to download deliverables. --effort overrides model reasoning effort; inherit follows the installed Harness profile.",
+  "workspace": "C:\\path\\to\\your\\workspace",
+  "detail": "final",
+  "auto_start_server": true,
+  "allow_outside_workspace": false,
+  "upstream": {
+    "base_url": "http://127.0.0.1:5001/v1",
+    "api_key": "",
+    "model": "qwen4-35b-express",
+    "temperature": 0.2,
+    "max_tokens": 4096,
+    "max_steps": 8,
+    "request_timeout_ms": 600000,
+    "tool_timeout_ms": 120000,
+    "max_tool_output": 65536,
+    "stream": true
+  },
+  "prompts": {
+    "system_override": "",
+    "system_append": "",
+    "kobold_prefix": "",
+    "kobold_suffix": "",
+    "kobold_override": "",
+    "codex_skill": ""
+  },
+  "fields": {},
+  "model_fields": {},
+  "kobold": {
+    "exe": "C:\\path\\to\\koboldcpp.exe",
+    "config": "C:\\path\\to\\model.kcpps",
+    "model": "",
+    "args": "",
+    "host": "127.0.0.1",
+    "port": 5001,
+    "auto_start": true,
+    "stop_on_exit": false
+  },
+  "port_mappings": [],
+  "port_mappings_auto_start": true,
+  "skills_dir": "skills",
+  "plugins_dir": "plugins",
+  "sessions_dir": "sessions"
+}
