@@ -53,7 +53,10 @@ KoboldCpp (127.0.0.1:5001)  /  設定済みプロバイダー
 * ソースからビルドする場合は **MinGW-w64 (`g++.exe`)**（例: `winget install BrechtSanders.WinLibs.POSIX.UCRT`）
 * *（任意）* ローカル推論用の **KoboldCpp**（`koboldcpp.exe` + `.kcpps`）、およびラッパー／テスト実行用の **Python 3.10+**
 
-### 2. 単一ファイル実行バイナリのビルド
+### 2. ビルド済みバイナリのダウンロード（推奨）またはソースからビルド
+
+* **Windows x64 バイナリをそのままダウンロード**：[**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) から `dsh-agent.exe`、`dsh-desktop-import.exe`、または同梱 ZIP（`SHA256SUMS.txt` 付き）を取得できます。
+* **またはソースから両方の単一ファイルバイナリをビルド**：
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```

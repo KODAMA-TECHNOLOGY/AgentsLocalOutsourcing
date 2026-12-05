@@ -53,7 +53,10 @@ KoboldCpp (127.0.0.1:5001)  /  你設定的模型供應商
 * **MinGW-w64 (`g++.exe`)** 編譯環境（例如 `winget install BrechtSanders.WinLibs.POSIX.UCRT`）
 * *（選用）* **KoboldCpp**（`koboldcpp.exe` + `.kcpps` 模型設定檔）供本機推理使用，以及 **Python 3.10+** 執行 Skill 包裝腳本與測試
 
-### 2. 編譯兩個單檔案執行檔
+### 2. 下載預編譯執行檔（推薦）或自行從原始碼編譯
+
+* **直接下載 Windows x64 執行檔**：前往 [**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) 下載 `dsh-agent.exe`、`dsh-desktop-import.exe` 或整合壓縮包（含 `SHA256SUMS.txt` 校驗檔）。
+* **或自行編譯兩個單檔案執行檔**：
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```

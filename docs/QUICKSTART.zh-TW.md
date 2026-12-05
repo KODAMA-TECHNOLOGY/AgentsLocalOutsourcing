@@ -6,15 +6,16 @@
 
 ---
 
-## 步驟 1：編譯兩個單檔案執行檔
+## 步驟 1：下載預編譯執行檔或自行編譯
 
-確認本機已安裝 MinGW-w64（`g++.exe`），例如透過 `winget install BrechtSanders.WinLibs.POSIX.UCRT` 安裝後，在專案根目錄執行：
+* **方式 A（最快）：** 直接前往 [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) 下載 `local-harness-bridge-v1.0.0-win-x64.zip`（或單獨下載兩個 `.exe`），解壓縮到任意資料夾即可使用。
+* **方式 B（自行編譯）：** 確認本機已安裝 MinGW-w64（`g++.exe`），例如透過 `winget install BrechtSanders.WinLibs.POSIX.UCRT` 安裝後，在專案根目錄執行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-成功後會產出兩個不依賴外部 DLL 的獨立執行檔：
+準備完成後會獲得兩個不依賴外部 DLL 的獨立執行檔：
 * `dsh-agent.exe`：主控制程式（CLI、Port `1145` HTTP 伺服器、Win32 設定介面、KoboldCpp 行程管理）
 * `dsh-desktop-import.exe`：獨立的 Desktop 轉 CLI 設定轉換器
 

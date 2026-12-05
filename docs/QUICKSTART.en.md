@@ -6,15 +6,16 @@ This guide walks you through building **Local Harness Bridge** (`dsh-agent.exe` 
 
 ---
 
-## Step 1: Build Both Single-File Executables
+## Step 1: Download Prebuilt Binaries or Build from Source
 
-Make sure MinGW-w64 (`g++.exe`) is installed (`winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run:
+* **Option A (Fastest):** Download `local-harness-bridge-v1.0.0-win-x64.zip` (or individual `.exe` files) from [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) and extract into a folder (e.g. `E:\Tools\local-harness-bridge`).
+* **Option B (Build yourself):** Make sure MinGW-w64 (`g++.exe`) is installed (`winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-This creates two standalone binaries with zero external runtime DLLs:
+You will have two standalone binaries with zero external runtime DLLs:
 * `dsh-agent.exe` — main CLI, OpenAI-compatible HTTP server (`:1145`), Win32 GUI, and KoboldCpp supervisor
 * `dsh-desktop-import.exe` — standalone DeepSeek Desktop → DeepSeek Harness CLI profile converter
 

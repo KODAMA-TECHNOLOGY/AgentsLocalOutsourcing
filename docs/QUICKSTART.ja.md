@@ -6,15 +6,16 @@
 
 ---
 
-## ステップ 1：2 つの単一ファイルバイナリをビルド
+## ステップ 1：ビルド済みバイナリの入手またはソースビルド
 
-MinGW-w64（`g++.exe`）を用意した状態で（例：`winget install BrechtSanders.WinLibs.POSIX.UCRT`）、リポジトリルートで以下を実行します：
+* **方法 A（最短）：** [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) から `local-harness-bridge-v1.0.0-win-x64.zip`（または各 `.exe` 単体）をダウンロードして任意のフォルダへ展開します。
+* **方法 B（ソースからビルド）：** MinGW-w64（`g++.exe`）を用意した状態で（例：`winget install BrechtSanders.WinLibs.POSIX.UCRT`）、リポジトリルートで以下を実行します：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-ビルドが完了すると、外部 DLL に依存しない 2 つの実行ファイルが生成されます：
+外部 DLL に依存しない 2 つの単一ファイル実行バイナリが揃います：
 * `dsh-agent.exe` — メイン制御アプリ（CLI、OpenAI 互換 HTTP サーバー `:1145`、Win32 GUI、KoboldCpp 管理）
 * `dsh-desktop-import.exe` — DeepSeek Desktop → CLI プロファイル自動変換ツール
 

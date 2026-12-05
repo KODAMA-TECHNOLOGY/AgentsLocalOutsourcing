@@ -53,7 +53,10 @@ Need full step-by-step walkthroughs? See the Quick-Start Guides:
 * **MinGW-w64 (`g++.exe`)** to compile from source (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`)
 * *(Optional)* **KoboldCpp** (`koboldcpp.exe` + `.kcpps`) for local inference, and **Python 3.10+** for wrapper scripts and tests
 
-### 2. Build Both Single-File Executables
+### 2. Download Prebuilt Binaries (Recommended) or Build from Source
+
+* **Download prebuilt Windows x64 binaries** directly from [**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) (`dsh-agent.exe`, `dsh-desktop-import.exe`, or the all-in-one `.zip` bundle with `SHA256SUMS.txt`).
+* **Or compile both single-file executables yourself**:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
