@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing — Quick Start & User Guide (English)
 
-[README](../README.md) | **English** | [繁體中文](QUICKSTART.zh-TW.md) | [日本語](QUICKSTART.ja.md)
+[README](../README.md) | **English** | [简体中文](QUICKSTART.zh-CN.md) | [繁體中文](QUICKSTART.zh-TW.md) | [日本語](QUICKSTART.ja.md)
 
 > [!TIP]
 > **For Humans — Quick Start (Before Everything Else):**

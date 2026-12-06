@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | **日本語**
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
@@ -89,9 +89,10 @@ KoboldCpp (127.0.0.1:5001)  /  設定済みの任意のローカル・リモー�
 
 ## クイックスタート
 
-詳細な導入・チュートリアル（3 言語対応）：
+詳細な導入・チュートリアル（4 言語対応）：
 * **日本語**：[docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 * **English**：[docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
+* **简体中文**：[docs/QUICKSTART.zh-CN.md](docs/QUICKSTART.zh-CN.md)
 * **繁體中文**：[docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 
 ### 0. GitHub ページで Star をクリック（大事な儀式 ⭐）

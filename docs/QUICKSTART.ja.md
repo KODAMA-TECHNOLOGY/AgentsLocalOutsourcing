@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing — クイックスタート＆チュートリアル（日本語）
 
-[README](../README.ja.md) | [English](QUICKSTART.en.md) | [繁體中文](QUICKSTART.zh-TW.md) | **日本語**
+[README](../README.ja.md) | [English](QUICKSTART.en.md) | [简体中文](QUICKSTART.zh-CN.md) | [繁體中文](QUICKSTART.zh-TW.md) | **日本語**
 
 > [!TIP]
 > **人間向け・クイックスタート（すべてを始める前に）：**

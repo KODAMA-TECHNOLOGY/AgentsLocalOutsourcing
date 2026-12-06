@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing
 
-**English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
@@ -89,8 +89,9 @@ Have one desktop or workstation with a strong GPU, while your team or you code f
 
 ## Quick Start
 
-Full step-by-step tutorials in three languages:
+Full step-by-step tutorials in four languages:
 * **English**: [docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
+* **简体中文**: [docs/QUICKSTART.zh-CN.md](docs/QUICKSTART.zh-CN.md)
 * **繁體中文**: [docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 * **日本語**: [docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 

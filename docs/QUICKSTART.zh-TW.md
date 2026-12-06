@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing — 快速上手與使用教學（繁體中文）
 
-[README](../README.zh-TW.md) | [English](QUICKSTART.en.md) | **繁體中文** | [日本語](QUICKSTART.ja.md)
+[README](../README.zh-TW.md) | [English](QUICKSTART.en.md) | [简体中文](QUICKSTART.zh-CN.md) | **繁體中文** | [日本語](QUICKSTART.ja.md)
 
 > [!TIP]
 > **對人類：快速上手（在一切開始之前）：**

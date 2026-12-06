@@ -1,6 +1,6 @@
 # AgentsLocalOutsourcing（本地與區域網路 AI 外包橋接系統）
 
-[English](README.md) | **繁體中文** | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
@@ -89,8 +89,9 @@ KoboldCpp (127.0.0.1:5001)  /  你設定的任何本地或遠端模型供應商
 
 ## 快速開始
 
-完整繁體中文／英文／日文逐步教學請見：
+完整繁體中文／簡體中文／英文／日文逐步教學請見：
 * **繁體中文**：[docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
+* **简体中文**：[docs/QUICKSTART.zh-CN.md](docs/QUICKSTART.zh-CN.md)
 * **English**：[docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
 * **日本語**：[docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 
