@@ -1,14 +1,14 @@
-# Local Harness Bridge — 快速上手與使用教學（繁體中文）
+# AgentsLocalOutsourcing — 快速上手與使用教學（繁體中文）
 
 [README](../README.zh-TW.md) | [English](QUICKSTART.en.md) | **繁體中文** | [日本語](QUICKSTART.ja.md)
 
-本教學帶你從零編譯 **Local Harness Bridge**（`dsh-agent.exe` 與 `dsh-desktop-import.exe`）、使用單文件轉換工具自動把 DeepSeek Desktop（桌面版）設定導入成 CLI 無頭設定檔、串接 KoboldCpp，並讓雲端 AI（Antigravity / Codex）正式把繁瑣子任務掛包給本地模型執行。
+本教學帶你下載或編譯 **AgentsLocalOutsourcing**（`dsh-agent.exe` 與 `dsh-desktop-import.exe`）、使用單文件工具自動把 DeepSeek Desktop 設定導入成 CLI 無頭設定檔、部署區域網路遠端調用，並讓任何支援自定義 Skill 的雲端 AI 在同任務同品質下最高省下 95% Token。
 
 ---
 
 ## 步驟 1：下載預編譯執行檔或自行編譯
 
-* **方式 A（最快）：** 直接前往 [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) 下載 `local-harness-bridge-v1.0.0-win-x64.zip`（或單獨下載兩個 `.exe`），解壓縮到任意資料夾即可使用。
+* **方式 A（最快）：** 直接前往 [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) 下載 `AgentsLocalOutsourcing-v1.0.0-win-x64.zip`（或單獨下載兩個 `.exe`），解壓縮到任意資料夾即可使用。
 * **方式 B（自行編譯）：** 確認本機已安裝 MinGW-w64（`g++.exe`），例如透過 `winget install BrechtSanders.WinLibs.POSIX.UCRT` 安裝後，在專案根目錄執行：
 
 ```powershell
@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 準備完成後會獲得兩個不依賴外部 DLL 的獨立執行檔：
-* `dsh-agent.exe`：主控制程式（CLI、Port `1145` HTTP 伺服器、Win32 設定介面、KoboldCpp 行程管理）
+* `dsh-agent.exe`：主控制程式（CLI、Port `1145` 區域網路 HTTP 伺服器、Win32 設定介面、KoboldCpp 行程管理）
 * `dsh-desktop-import.exe`：獨立的 Desktop 轉 CLI 設定轉換器
 
 ---
@@ -58,17 +58,9 @@ Copy-Item .\agent.config.example.json .\agent.config.json
 
 你也可以直接在 `dsh-agent.exe` 介面的 **Harness** 分頁點擊 **Import Desktop** 按鈕一鍵完成。
 
-### `dsh-desktop-import.exe` 在背景做了什麼？
-1. **多路徑搜尋桌面設定**：依 `--desktop-dir`、`--dsh-home`、`%DSH_HOME%`、所設定 DeepSeek Harness 安裝目錄內／旁的可攜路徑（`.dsh/profiles/desktop`、`dsh-home`、`data/.dsh` 等）以及 `%USERPROFILE%\.dsh\profiles\desktop` 尋找桌面版配置。
-2. **安全備份、不改原檔**：完全不動原本的 `desktop` 資料夾；若目標 Profile 已存在，先備份舊的 `cordis.patch.yml` 與 `package.json` 到 `profiles/.backups/`。
-3. **以官方範本初始化**：呼叫 `dsh <profile> --from-default-profile headless --help` 建立與目前 Harness 版本相符的基礎結構。
-4. **剔除 UI、保留功能**：移除 `@deepseek-ai/dsh-web-app` 與 `ui-*` / `dsh-client-ui-*` 等僅供視窗介面使用的項目；完整保留 `agent-default-model`、`permission`、`llm-pi-ai`、非 UI Bundles 與外掛 `dependencies`（若有相依外掛會自動執行 `dsh plugin --profile <profile> install`）。
-5. **URL 正規化與憑證啟用**：自動替 `openai-completions` 類型的裸網址（如 `http://127.0.0.1:5001`）補上 `/v1`（可用 `--no-v1-normalize` 關閉），並重新開啟在無頭範本中預設停用的 `credentials`、`authorization`、`deepseek-account`。
-6. **正式驗證**：執行 `dsh --profile <profile> --dump-config` 確認設定樹可正常組合。
-
 ---
 
-## 步驟 4：實測派發本地任務
+## 步驟 4：實測本機派發任務
 
 先用一條唯讀任務測試端到端是否順暢：
 
@@ -90,61 +82,74 @@ Get-Content .\task.txt -Raw -Encoding UTF8 | .\dsh-agent.exe ask --workspace "C:
 
 ---
 
-## 步驟 5：接入雲端代理（Antigravity 與 Codex）
+## 步驟 5：接入任何支援自定義 Skill 的 Agent 客戶端
 
-使用專案內提供的 `integrations/caller-skill/`，就能透過 `delegate.py` 過濾原始事件與思考紀錄，避免洗爆雲端上下文。
+因為 `integrations/caller-skill/` 採用通用 `SKILL.md` ＋零依賴 Python 包裝器（`delegate.py`），**理論上所有支援自定義 Skill 或自訂 Shell／HTTP 工具的 Agent 客戶端皆可適配**：
 
-### 接入 Antigravity
-1. 在 `%USERPROFILE%\.gemini\config\plugins\local-agent\` 建立以下目錄結構並複製檔案：
-   ```text
-   %USERPROFILE%\.gemini\config\plugins\local-agent\
-   ├── plugin.json                      # 來自 integrations/caller-skill/plugin.json
-   └── skills\local-agent\
-       ├── SKILL.md                     # 來自 integrations/caller-skill/SKILL.md
-       └── scripts\delegate.py          # 來自 integrations/caller-skill/scripts/delegate.py
+* **Codex**：將 `integrations/caller-skill/SKILL.md` 與 `scripts/` 複製到 `%USERPROFILE%\.codex\skills\local-agent\`（或執行 `.\dsh-agent.exe codex-skill --install`）。
+* **Antigravity**：將 `integrations/caller-skill/` 放入 `%USERPROFILE%\.gemini\config\plugins\local-agent\`。
+* **Claude Code / Gemini CLI / OpenCode / Roo Code / Cline / Cursor / Windsurf**：直接掛載 `integrations/caller-skill/SKILL.md`（或將內容納入 `CLAUDE.md`、`GEMINI.md`、`.cursor/rules`、`AGENTS.md`），並確保 `delegate.py` 可被呼叫即可。
+* **自研或企業內部代理**：可直接讓代理呼叫 `delegate.py`，或對接 `http://<HOST>:1145/v1/chat/completions`。
+
+*(在本機 CLI 模式下使用時，請將 `dsh-agent.exe` 所在資料夾加入 `PATH`，或設定環境變數 `LOCAL_AGENT_EXE`。)*
+
+---
+
+## 步驟 6：區域網路（LAN）部署與跨機遠端調用
+
+你可以在一台擁有獨立顯卡的 Windows 主機部署 `AgentsLocalOutsourcing`，讓同一區網內的 **MacBook、輕薄筆電、Linux 電腦或多台開發機** 遠端委派任務：
+
+### 在 Windows GPU 主機端
+1. 查看可用的區域網路端點網址：
+   ```powershell
+   .\dsh-agent.exe lan
    ```
-2. 將 `dsh-agent.exe` 所在資料夾加入系統 `PATH`，或設定環境變數 `LOCAL_AGENT_EXE=你的路徑\dsh-agent.exe`。
+2. 啟動帶金鑰驗證的 LAN HTTP 伺服器（`0.0.0.0:1145`）：
+   ```powershell
+   .\dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_STRONG_SECRET
+   ```
+   *(為確保內網安全，綁定 `0.0.0.0` 時預設必須提供 `--api-key` 或在 `agent.config.json` 設定 `server.api_key`，除非顯式開啟 `allow_no_auth_on_lan: true`。同時請確認 Windows 防火牆在「私人網路」允許 TCP `1145` 連入。)*
+3. *（選用）* 若需將主機其他內部埠轉發給區網設備，可使用內建的 `.\dsh-agent.exe portmap`。
 
-### 接入 Codex
-將 `integrations/caller-skill/SKILL.md` 與 `integrations/caller-skill/scripts/` 複製到 `%USERPROFILE%\.codex\skills\local-agent\`（或執行 `.\dsh-agent.exe codex-skill --install` 匯出內建精簡範本）。
+### 在區網內的任一遠端裝置（macOS / Linux / Windows）
+1. **透過 `delegate.py` 一鍵跨機呼叫**（遠端機器不需安裝 GPU 或 Harness）：
+   ```bash
+   python delegate.py --url "http://192.168.1.50:1145" --api-key "YOUR_STRONG_SECRET" \
+     --file ./huge_dataset.csv \
+     --task "統計格式錯誤的行數、列出前 5 筆錯誤行號，並輸出整理後的 cleaned.csv"
+   ```
+   亦可直接設定環境變數 `LOCAL_AGENT_URL` 與 `LOCAL_AGENT_API_KEY`。
+2. **或直接呼叫 HTTP 與檔案傳輸 API（單檔上限 64 MiB）**：
+   ```powershell
+   .\dsh-agent.exe files put .\data.bin data.bin --url http://192.168.1.50:1145
+   .\dsh-agent.exe files get ".local-agent/outputs/task-xxx/result.bin" .\result.bin --url http://192.168.1.50:1145
+   ```
+   ```json
+   POST http://192.168.1.50:1145/v1/chat/completions
+   Headers: Authorization: Bearer YOUR_STRONG_SECRET   （或 X-API-Key: YOUR_STRONG_SECRET）
+   {
+     "model": "local-agent",
+     "messages": [{"role": "user", "content": "檢查剛上傳的檔案並產出報告"}],
+     "files": [".local-agent/uploads/data.bin"],
+     "reasoning_effort": "low",
+     "stream": false
+   }
+   ```
 
 ---
 
 ## 給本地低量化模型派工的實戰訣竅
 
 * **把技術路徑切細鎖死**：明確寫出目標檔案、`grep` 關鍵字、允許修改的範圍與驗收格式；**避免對幾千行大檔下「包含但不限於……」這類開放式指令**，否則本地模型會過度探索導致耗時過長甚至逾時。
-* **單機序列化執行**：本地通常只有一張顯示卡／一個 Kobold 實例，一次只派發一個委派任務，同類小檢查可合併成單一批次。
+* **單機序列化執行**：本地只有一張顯示卡／一個模型實例，一次只派發一個委派任務（`:1145` 端也會自動排隊序列化）。
 * **預設用 `--effort low --detail final`**：只有需要排查失敗原因時才調高為 `--detail tools`。
 * **主模型必須抽查驗收**：確認 JSON 的 `ok`、`error` 與退出碼後，抽查本地模型回報的行號、diff 或測試輸出，不可直接盲信。
-
----
-
-## 區域網路 / HTTP API 速查（Port `1145`）
-
-啟動伺服器（`dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_SECRET`）：
-* **上傳檔案（單檔最大 64 MiB）**：
-  ```powershell
-  .\dsh-agent.exe files put .\data.bin data.bin --url http://127.0.0.1:1145
-  ```
-* **透過 HTTP 派發任務**：
-  ```json
-  POST http://127.0.0.1:1145/v1/chat/completions
-  {
-    "messages": [{"role": "user", "content": "檢查剛上傳的檔案並產出報告"}],
-    "files": [".local-agent/uploads/data.bin"],
-    "reasoning_effort": "low",
-    "stream": false
-  }
-  ```
-* **下載交付成果**：
-  ```powershell
-  .\dsh-agent.exe files get ".local-agent/outputs/task-xxx/result.bin" .\result.bin --url http://127.0.0.1:1145
-  ```
 
 ---
 
 ## 常見問題排解
 
 * **出現 `profile "desktop" is managed exclusively by the Electron application`**：代表 `harness.profile` 誤填了 `desktop`。請執行 `dsh-desktop-import.exe` 產生 `local-agent-cli` 並改用該名稱。
+* **出現 `LAN bind requires server.api_key`**：代表以 `serve --host 0.0.0.0` 啟動但未設定金鑰。請加上 `--api-key <SECRET>` 或於 `agent.config.json` 設定 `server.api_key`。
 * **任務執行逾時**：通常是提示範圍過大造成本地模型在大型檔案裡來回搜尋太多次。請縮小指定行數或拆分成具體小步驟後重試一次。
 * **Port `5001` 與 `1145` 混淆**：`5001` 是 KoboldCpp 推理埠；`1145` 是 `dsh-agent.exe serve` 對外提供的埠；本機直接跑 `dsh-agent.exe ask` 時**不須**先開 `1145`。

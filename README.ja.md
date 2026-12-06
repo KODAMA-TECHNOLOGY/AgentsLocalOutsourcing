@@ -1,164 +1,139 @@
-# Local Harness Bridge
+# AgentsLocalOutsourcing
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | **日本語**
 
-> **非公式オープンソースプロジェクト（GPL-3.0）：** 本リポジトリは **DeepSeek Harness** および **KoboldCpp** 向けの独立したサードパーティ製ブリッジ／補助ツールであり、DeepSeek 公式製品ではありません。
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
+[![Release](https://img.shields.io/github/v/release/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing)](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest)
 
-軽量な Windows C++ コントロールプレーン（`dsh-agent.exe`）とスタンドアロンの Desktop→CLI プロファイル変換ツール（`dsh-desktop-import.exe`）です。クラウド側の AI エージェント（Antigravity、Codex、Claude Code、または OpenAI 互換クライアント）が、定型的・トークン消費の大きいサブタスクをローカル LLM に委譲できるように設計されています。
+**高価なクラウド最先端モデルのトークンを、定型的な下働きで浪費しないために。**
+**AgentsLocalOutsourcing** は、手元のローカル GPU とローカル LLM をクラウド AI エージェント向けの自律型サブワーカー基盤に変える軽量 C++20 コントロールプレーン（`dsh-agent.exe`）、OpenAI 互換 LAN サーバー（`:1145`）、およびスタンドアロン DeepSeek Desktop→CLI プロファイル変換ツール（`dsh-desktop-import.exe`）の統合プロジェクトです。
+
+> **実測ハイライト：最大 95% のクラウドトークン削減**
+> メインとなるクラウドモデルに応じて、**同一タスク・同一出力品質のまま最大 95% のトークンを節約可能** —— ***Codex + GPT-6.2 ASTRA** による超長大データベースの整理・クレンジングタスクでの実測値！*
+
+> **非公式オープンソースプロジェクト（GNU GPL v3.0）：** 本プロジェクトは **DeepSeek Harness** および **KoboldCpp** 向けの独立したサードパーティ製オーケストレーション・ブリッジであり、DeepSeek 公式製品ではありません。
 
 ---
 
-## 目的と仕組み
+## なぜ AgentsLocalOutsourcing なのか？
 
-クラウドの高性能モデルは設計・推論・最終レビューに優れていますが、巨大なログの精査や大規模ファイルの検索、定型的な修正・テストのループまでクラウド側で行うとコンテキストとコストが急増します。
-
-`local-agent` はクラウドエージェントとローカルの **DeepSeek Harness CLI**（`dsh.cmd`）およびローカル推論サーバー（**KoboldCpp** など）を橋渡しします。`read` / `write` / `edit` / `glob` / `grep` / `pwsh` の実行ループはすべてローカル側で完結し、**要約された最終結果・セッション ID・成果物メタデータのみ**をクラウド側へ返します。
+| 作業内容 | 従来のクラウド単独処理 | AgentsLocalOutsourcing 導入後 |
+| :--- | :--- | :--- |
+| **超長大 DB 整理・クレンジング / 大規模ログ調査** | クラウドモデルが数 MB の生データをすべて読み込み、試行錯誤だけで数万トークンを消費 | ローカル側で `read` / `grep` / `pwsh` の複数ステップを完結させ、凝縮された結論と成果物パスのみを返却 |
+| **コードベースの下調べ・箇所特定** | クラウド側のコンテキストが大量のファイル全文で圧迫される | ローカル側が正確なファイルパス・行番号・シンボルを抽出し、クラウド側は最小限の抜き打ち検証のみ実施 |
+| **設計判断・最終品質保証** | 膨大なツールログでコンテキストが汚れる | クラウドの最上位モデルは設計・意思決定・最終レビューのみに集中可能 |
 
 ```text
-クラウド AI（Antigravity / Codex / LAN クライアント）
-   │  (delegate.py / CLI / HTTP :1145)
+カスタム Skill 対応のあらゆる AI エージェント（Codex / Antigravity / Claude Code / Cursor / Cline / 独自エージェント）
+   │  ローカル CLI（delegate.py / dsh-agent ask） または  LAN HTTP（http://<LAN_IP>:1145/v1）
    ▼
-dsh-agent.exe  (C++ ブリッジ、直列実行制御、ファイル転送、Win32 GUI、Kobold 管理)
+dsh-agent.exe  (C++20 制御プレーン、直列キュー実行、ファイル転送、Win32 GUI、Kobold 管理)
    │  (dsh.cmd --profile <headless-profile> --json -)
    ▼
-DeepSeek Harness CLI  (ローカルツール: read, write, edit, glob, grep, pwsh)
+DeepSeek Harness CLI  (ローカル自律ツール群: read, write, edit, glob, grep, pwsh)
    │  (OpenAI 互換 /v1)
    ▼
-KoboldCpp (127.0.0.1:5001)  /  設定済みプロバイダー
+KoboldCpp (127.0.0.1:5001)  /  設定済みの任意のローカル・リモートプロバイダー
 ```
+
+---
+
+## カスタム Skill に対応するすべてのエージェントクライアントへ理論上対応
+
+**オープンな `SKILL.md`＋ゼロ依存 Python / CLI / HTTP ブリッジ構成を採用しているため、カスタム Skill（またはカスタム指示＋シェル／HTTP ツール）をサポートするあらゆる AI エージェントクライアントに理論上そのまま組み込めます。**
+
+* **主な対応クライアント例**：
+  * **Codex**：`integrations/caller-skill/` を `~/.codex/skills/local-agent/` に配置（または `dsh-agent.exe codex-skill --install`）。
+  * **Antigravity**：`integrations/caller-skill/` を `~/.gemini/config/plugins/local-agent/` に配置。
+  * **Claude Code / Gemini CLI / OpenCode / Roo Code / Cline / Cursor / Windsurf**：`integrations/caller-skill/SKILL.md` を Skill またはプロジェクトルール（`CLAUDE.md` / `GEMINI.md` / `.cursor/rules` / `AGENTS.md`）として読み込み、`delegate.py` または `dsh-agent.exe ask` を呼び出すだけ。
+  * **独自開発・社内 AI エージェント**：OpenAI 互換エンドポイント `http://<HOST>:1145/v1` に接続するか、`delegate.py` をツールとして呼び出せば即座に利用可能です。
+
+---
+
+## LAN（ローカルネットワーク）内でのデプロイとリモート呼び出し
+
+高性能 GPU を積んだデスクトップ／ワークステーションを 1 台ホストにし、手元の **MacBook、軽量ノート PC、Linux マシン、CI 環境など LAN 内の別端末**からリモートでタスクを委譲できます：
+
+1. **GPU ホスト上で LAN 用 URL を確認**：
+   ```powershell
+   .\dsh-agent.exe lan
+   ```
+2. **認証付き LAN サーバーを起動**（`0.0.0.0:1145`）：
+   ```powershell
+   .\dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_STRONG_SECRET
+   ```
+   * **組み込み LAN セキュリティ保護**：`0.0.0.0` やループバック以外のアドレスにバインドする場合、`server.api_key` の設定を強制します（`allow_no_auth_on_lan: true` を明示した場合を除く）。クライアントは `Authorization: Bearer <KEY>` または `X-API-Key: <KEY>` で認証します。
+   * **自動直列化キュー**：複数端末から同時にリクエストが届いても、ホスト側で 1 件ずつ順番に処理するため単一 GPU の競合が起きません。
+   * **端末間のファイル送受信（1 ファイル最大 64 MiB）**：LAN 側の macOS / Linux / ノート PC には GPU も DeepSeek Harness も不要です。`delegate.py --url http://<LAN_IP>:1145 --api-key YOUR_STRONG_SECRET`（または `dsh-agent.exe files put/get`）により、`PUT /api/files` で自動アップロードして実行結果と成果物を返します。
+   * **TCP ポートマッパー内蔵**：LAN 内で他のローカルポートを公開・中継したい場合は `dsh-agent.exe portmap` も利用可能です。
 
 ---
 
 ## 主なコンポーネント
 
-| ファイル / バイナリ | 役割 |
+| コンポーネント | 役割 |
 | :--- | :--- |
-| **`dsh_agent.cpp` → `dsh-agent.exe`** | 単一ファイル C++20 Win32 アプリ：CLI（`ask`, `serve`, `harness`, `files`, `kobold`, `status`）、OpenAI 互換 HTTP サーバー（`:1145`）、Win32 設定 GUI、KoboldCpp プロセス管理、TCP ポートフォワーダーを搭載。 |
-| **`dsh_desktop_import.cpp` → `dsh-desktop-import.exe`** | 追加の単一ファイル C++20 変換ツール：設定された DeepSeek Harness ディレクトリおよび `$DSH_HOME` から **DeepSeek Desktop** プロファイルを自動検出し、UI 専用バンドル／設定項目を除外、OpenAI 互換 URL を正規化し、認証情報と非 UI プラグインを保持したまま公式 `headless` テンプレートから CLI プロファイルを生成・検証（`dsh --dump-config`）します。 |
-| **`integrations/caller-skill/`** | Antigravity / Codex から生の Harness ログを漏らさず呼び出すためのポータブル Skill と Python ラッパー（`delegate.py`）。 |
-| **`build.ps1`** | サードパーティ依存ゼロの MinGW-w64 静的ビルドスクリプト（2 つの `.exe` を一括生成）。 |
+| **`dsh_agent.cpp` → `dsh-agent.exe`** | 単一ファイル C++20 Win32 コントロールプレーン：CLI（`ask`, `serve`, `harness`, `files`, `kobold`, `portmap`, `lan`, `status`）、OpenAI 互換 HTTP＋SSE サーバー（`:1145`）、Win32 設定 GUI（**Import Desktop** ボタン付き）、KoboldCpp プロセス管理を搭載。 |
+| **`dsh_desktop_import.cpp` → `dsh-desktop-import.exe`** | 独立した単一ファイル C++20 変換ツール：設定された DeepSeek Harness ディレクトリと `$DSH_HOME` から **DeepSeek Desktop** 設定を自動検索し、既存プロファイルをバックアップした上で公式 `headless` 雛形を初期化。UI 専用要素を除去し、OpenAI 互換 URL に `/v1` を補完、認証情報と非 UI プラグインを保持して `dsh --dump-config` で検証します。 |
+| **`integrations/caller-skill/`** | 汎用 `SKILL.md` + `plugin.json` + ローカル CLI／LAN HTTP 両対応の `delegate.py`（生ログをクラウド側のコンテキストに流さないフィルタ機能付き）。 |
+| **`build.ps1`** | サードパーティ依存ゼロの MinGW-w64 静的ビルドスクリプト（両方の `.exe` を生成）。 |
 
 ---
 
 ## クイックスタート
 
-詳しい導入手順とチュートリアルは各言語版ガイドをご覧ください：
+詳細な導入・チュートリアル（3 言語対応）：
 * **日本語**：[docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 * **English**：[docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
 * **繁體中文**：[docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 
 ### 1. 動作要件
-* **Windows 10/11 (x64)**
+* **GPU ホスト側**：Windows 10/11 (x64) *(LAN 経由の呼び出し元クライアントは Windows / macOS / Linux いずれでも可)*
 * **DeepSeek Harness** インストール済み（`DeepSeek Harness.exe` と `resources\runtime\cli\bin\dsh.cmd`）
-* ソースからビルドする場合は **MinGW-w64 (`g++.exe`)**（例: `winget install BrechtSanders.WinLibs.POSIX.UCRT`）
-* *（任意）* ローカル推論用の **KoboldCpp**（`koboldcpp.exe` + `.kcpps`）、およびラッパー／テスト実行用の **Python 3.10+**
+* ソースからビルドする場合は **MinGW-w64 (`g++.exe`)**（例：`winget install BrechtSanders.WinLibs.POSIX.UCRT`）
+* *（任意）* ローカル推論用の **KoboldCpp**（`koboldcpp.exe` + `.kcpps`）、および `delegate.py`／テスト用の **Python 3.10+**
 
-### 2. ビルド済みバイナリのダウンロード（推奨）またはソースからビルド
+### 2. ビルド済みバイナリのダウンロード（推奨）またはソースビルド
+* [**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) から Windows x64 バイナリ（ZIP パッケージ、`dsh-agent.exe`、`dsh-desktop-import.exe`、`SHA256SUMS.txt`）をそのままダウンロードできます。
+* **ソースコードからビルドする場合**：
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+  ```
 
-* **Windows x64 バイナリをそのままダウンロード**：[**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) から `dsh-agent.exe`、`dsh-desktop-import.exe`、または同梱 ZIP（`SHA256SUMS.txt` 付き）を取得できます。
-* **またはソースから両方の単一ファイルバイナリをビルド**：
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-ビルド後にルートディレクトリへ以下が生成されます：
-* `dsh-agent.exe`
-* `dsh-desktop-import.exe`
-
-*（`-Target agent` または `-Target import` で個別ビルドも可能です。）*
-
-### 3. 設定と DeepSeek Desktop プロファイルの自動インポート
-1. `agent.config.example.json` を `agent.config.json` にコピーします（または `dsh-agent.exe` GUI の **Harness** タブからインストール先を指定して保存します）。
+### 3. DeepSeek Desktop 設定の CLI 自動変換
+1. `agent.config.example.json` を `agent.config.json` にコピーします（または `.\dsh-agent.exe` GUI の **Harness** タブでインストール先を設定）。
 2. スタンドアロン変換ツールを実行します：
    ```powershell
-   # ファイルを変更せずに検出結果と変換内容をプレビュー：
-   .\dsh-desktop-import.exe --dry-run
-
-   # CLI プロファイルへ変換・インポート（既定では harness.profile または local-agent-cli）：
-   .\dsh-desktop-import.exe
+   .\dsh-desktop-import.exe --dry-run   # 変更せずに検出と変換内容をプレビュー
+   .\dsh-desktop-import.exe             # 変換・非 UI 依存パッケージ導入・検証を実行
    ```
-   `dsh-agent.exe` GUI の **Harness** タブにある **Import Desktop** ボタンからもワンクリックで実行できます。
+   *（`dsh-agent.exe` GUI → **Harness** タブの **Import Desktop** からも実行できます。）*
 
-### 4. 最初のローカルタスクを実行
+### 4. 最初のタスクを委譲する（ローカル / LAN）
 ```powershell
-.\dsh-agent.exe ask --workspace "C:\path\to\repo" --detail final "ディレクトリ構成を要約してください。"
+# ローカル CLI モード
+.\dsh-agent.exe ask --workspace "C:\path\to\repo" --detail final --effort low "ディレクトリ構成を要約してください。"
+
+# LAN 経由の汎用 Skill ラッパー（OS 不問）
+python .\integrations\caller-skill\scripts\delegate.py --url "http://192.168.1.50:1145" --api-key "YOUR_KEY" --task "添付ログのエラーを整理して要約してください" --file .\app.log
 ```
-
----
-
-## 主な使い方
-
-### CLI コマンド（`dsh-agent.exe`）
-```powershell
-# タスクをローカルエージェントへ委譲（1145 サーバーの事前起動は不要）
-dsh-agent.exe ask --workspace <DIR> --detail final --effort low "README を確認し主要スクリプトを一覧化"
-
-# 長文・複数行プロンプトは標準入力（stdin）経由で安全に送信
-Get-Content task.txt -Raw | dsh-agent.exe ask --workspace <DIR> --detail json
-
-# 前回の Harness セッションを引き継ぐ
-dsh-agent.exe ask --workspace <DIR> --session <SESSION_ID> "続いてユニットテストを実行して"
-
-# OpenAI 互換 HTTP・ファイル転送サーバーをポート 1145 で起動
-dsh-agent.exe serve --host 127.0.0.1 --port 1145
-
-# インストール済み DeepSeek Harness CLI へ引数をそのまま渡す
-dsh-agent.exe harness -- --profile local-agent-cli --help
-```
-
-### Desktop→CLI 変換ツール（`dsh-desktop-import.exe`）
-```powershell
-dsh-desktop-import.exe [--harness PATH] [--profile NAME] [--dsh-home PATH] [--desktop-dir PATH]
-                       [--provider NAME] [--model ID] [--effort LEVEL]
-                       [--dry-run] [--json] [--update-config] [--no-v1-normalize]
-```
-* `--desktop-dir`、`--dsh-home`、`%DSH_HOME%`、設定された DeepSeek Harness ディレクトリ配下／周辺のポータブル `.dsh` パス、および `%USERPROFILE%\.dsh\profiles\desktop` から自動検索します。
-* **元の `desktop` プロファイルは一切変更しません**。既存ターゲットを上書きする場合は `profiles/.backups/` に自動バックアップを作成します。
-* `ui-*` / `dsh-client-ui-*` / `dsh-web-app` を除外し、`agent-default-model`・`permission`・`llm-pi-ai`・非 UI バンドル／依存関係を保持し、CLI 用に `credentials` / `authorization` / `deepseek-account` を再有効化します。
-
-### HTTP API（ポート `1145`）
-* `POST /v1/chat/completions`（`/v1/completions`, `/v1/responses` も利用可能）
-* `PUT /api/files?name=input.bin` / `GET /api/files?path=...`（1 ファイル最大 64 MiB）
-* `GET /api/instructions`
-
-より詳細な技術仕様は [README-harness.txt](README-harness.txt) を参照してください。
 
 ---
 
 ## テスト
 
-すべてのテストは一時ディレクトリとローカルスタブを用いて実行され、実モデルの GPU 呼び出しや既存設定の変更は行いません：
+すべてのテストは一時ディレクトリとスタブで完結し、実 GPU や既存設定を変更しません：
 ```powershell
 python tests/harness_bridge.py
 python tests/desktop_import.py
 python tests/performance_regression.py
 ```
 
----
-
-## リポジトリ構成
-
-```text
-.
-├── dsh_agent.cpp                 # メイン制御アプリ（CLI・HTTP・GUI・Kobold 管理）
-├── dsh_desktop_import.cpp        # スタンドアロン Desktop→CLI 変換ツール
-├── build.ps1                     # MinGW-w64 静的ビルドスクリプト
-├── agent.config.example.json     # 設定テンプレート（個人情報・秘密鍵なし）
-├── disable-smartscreen.ps1       # 任意の Windows SmartScreen 無効化補助スクリプト
-├── README.md / README.zh-TW.md / README.ja.md
-├── README-harness.txt            # Harness ブリッジ技術仕様メモ
-├── docs/
-│   ├── QUICKSTART.en.md
-│   ├── QUICKSTART.zh-TW.md
-│   └── QUICKSTART.ja.md
-├── integrations/
-│   └── caller-skill/             # Antigravity / Codex 用ポータブル Skill & delegate.py
-├── skills/ & plugins/            # Legacy モード用のサンプル Skill / Plugin
-├── tests/                        # 統合テスト・回帰テスト
-└── LICENSE                       # GNU GPL v3.0 ライセンス
-```
+詳細なブリッジ技術仕様は [README-harness.txt](README-harness.txt) を参照してください。
 
 ---
 
 ## ライセンス（License）
 
-本プロジェクトは **GNU General Public License v3.0（GPL-3.0）** の下で公開されています。詳細は [LICENSE](LICENSE) を参照してください。
+本プロジェクトは **GNU General Public License v3.0（GPL-3.0）** の下で提供されています。詳細は [LICENSE](LICENSE) をご覧ください。

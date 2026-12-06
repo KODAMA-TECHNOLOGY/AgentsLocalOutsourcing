@@ -1,164 +1,139 @@
-# Local Harness Bridge
+# AgentsLocalOutsourcing
 
 **English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-> **Unofficial Community Project (GPL-3.0):** This is an independent, open-source bridge for **DeepSeek Harness** and **KoboldCpp**, not an official product of DeepSeek.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
+[![Release](https://img.shields.io/github/v/release/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing)](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest)
 
-A lightweight Windows C++ control plane (`dsh-agent.exe`) and standalone Desktop-to-CLI profile converter (`dsh-desktop-import.exe`)—designed to let cloud coding agents (Antigravity, Codex, Claude Code, or any OpenAI-compatible client) offload bounded, token-heavy subtasks to a local LLM with full local tool execution.
+**Stop burning expensive cloud frontier tokens on grunt work.**
+**AgentsLocalOutsourcing** turns your local GPU & local LLM into an autonomous subcontracting worker pool for cloud coding agents—combining a lightweight C++20 control plane (`dsh-agent.exe`), an OpenAI-compatible LAN server (`:1145`), and a standalone DeepSeek Desktop-to-CLI profile converter (`dsh-desktop-import.exe`).
+
+> **Headline Benchmark — Up to 95% Cloud Token Savings**
+> Depending on the primary cloud model, **up to 95% of cloud tokens can be saved on the same task with the same final quality** — *measured using **Codex + GPT-6.2 ASTRA** on ultra-long database organization and cleaning workloads.*
+
+> **Unofficial Community Project (GNU GPL v3.0):** An independent third-party orchestration bridge for **DeepSeek Harness** and **KoboldCpp**, unaffiliated with DeepSeek.
 
 ---
 
-## Why This Exists
+## Why AgentsLocalOutsourcing?
 
-Cloud frontier models excel at architecture, reasoning, and final review—but letting them read huge log files, grep across thousands of lines, or loop through routine builds/checks consumes massive cloud token quotas.
-
-`local-agent` bridges a cloud agent to your installed **DeepSeek Harness CLI** (`dsh.cmd`) backed by a local model server (such as **KoboldCpp**). The local agent runs its own `read` / `write` / `edit` / `glob` / `grep` / `pwsh` tool loop on your machine and returns **only the concise final answer, session ID, and artifact metadata** back to the cloud model.
+| Task Type | Without AgentsLocalOutsourcing | With AgentsLocalOutsourcing |
+| :--- | :--- | :--- |
+| **Ultra-long database / log cleaning** | Cloud model reads megabytes of raw records, retries filters, and burns tens of thousands of tokens | Local agent runs the multi-step `read` / `grep` / `pwsh` loop locally and returns only a concise summary + deliverable files |
+| **Codebase scouting & extraction** | Cloud context fills up with full source files | Local worker pinpoints exact paths, line ranges, and symbols; cloud model only spot-checks |
+| **Architecture & final review** | Crowded out by noisy tool logs | Cloud frontier model keeps clean context strictly for planning, trade-offs, and final verification |
 
 ```text
-Cloud Agent (Antigravity / Codex / LAN Client)
-   │  (delegate.py / CLI / HTTP :1145)
+Any Skill-Capable Cloud Agent (Codex / Antigravity / Claude Code / Cursor / Cline / Custom)
+   │  Local CLI (`delegate.py` / `dsh-agent ask`)  OR  LAN HTTP (`http://<LAN_IP>:1145/v1`)
    ▼
-dsh-agent.exe  (C++ Bridge, Queueing, File Transfer, Win32 GUI, Kobold Supervisor)
-   │  (dsh.cmd --profile <headless-profile> --json -)
+dsh-agent.exe  (C++20 Control Plane, Serialized Queue, File Transfer, Win32 GUI, Kobold Supervisor)
+   │  (`dsh.cmd --profile <headless-profile> --json -`)
    ▼
-DeepSeek Harness CLI  (Local Tools: read, write, edit, glob, grep, pwsh)
+DeepSeek Harness CLI  (Autonomous Local Tools: read, write, edit, glob, grep, pwsh)
    │  (OpenAI-compatible /v1)
    ▼
-KoboldCpp (127.0.0.1:5001)  /  Configured Provider
+KoboldCpp (127.0.0.1:5001)  /  Any Configured Local or Remote Provider
 ```
+
+---
+
+## Universal Agent Compatibility (Any Client with Custom Skills)
+
+**In theory, AgentsLocalOutsourcing works with EVERY AI Agent client that supports custom Skills** (or custom instructions + Shell/HTTP tools)—no vendor lock-in:
+
+* **Built on standard `SKILL.md` + zero-dependency Python/CLI/HTTP**:
+  * **Codex**: Drop `integrations/caller-skill/` into `~/.codex/skills/local-agent/` (or run `dsh-agent.exe codex-skill --install`).
+  * **Antigravity**: Drop `integrations/caller-skill/` into `~/.gemini/config/plugins/local-agent/`.
+  * **Claude Code / Gemini CLI / OpenCode / Roo Code / Cline / Cursor / Windsurf**: Load `integrations/caller-skill/SKILL.md` (or merge it into `CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, or `AGENTS.md`) and invoke `delegate.py` or `dsh-agent.exe ask`.
+  * **Any Custom or Enterprise Agent**: Simply attach the OpenAI-compatible HTTP endpoint (`http://<HOST>:1145/v1`) or let your agent shell out to `delegate.py`.
+
+---
+
+## LAN Deployment & Multi-Machine Remote Calling
+
+Have one desktop or workstation with a strong GPU, while your team or you code from a **MacBook, thin laptop, Linux box, or CI container**? Deploy once on the Windows GPU host and share it across your entire LAN:
+
+1. **Discover your LAN URLs on the GPU host**:
+   ```powershell
+   .\dsh-agent.exe lan
+   ```
+2. **Start the authenticated LAN server** (`0.0.0.0:1145`):
+   ```powershell
+   .\dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_STRONG_SECRET
+   ```
+   * **Built-in LAN Safety Guard**: `dsh-agent.exe` refuses to bind to `0.0.0.0` or any non-loopback LAN address without `server.api_key` (unless `allow_no_auth_on_lan: true` is explicitly configured). Requests authenticate via `Authorization: Bearer <KEY>` or `X-API-Key: <KEY>`.
+   * **Serialized Execution**: Incoming LAN tasks are automatically queued so concurrent callers never fight over a single local GPU.
+   * **Cross-Machine File Transfer (up to 64 MiB/file)**: Remote clients on macOS/Linux/Windows don't need local GPUs or Harness installed—`delegate.py --url http://<LAN_IP>:1145 --api-key YOUR_STRONG_SECRET` (or `dsh-agent.exe files put/get`) automatically uploads input files via `PUT /api/files`, runs the task on the host workspace, and returns downloadable artifact metadata.
+   * **TCP Port Mapper**: Need to expose another local service safely on the LAN? `dsh-agent.exe portmap` includes a built-in full-duplex TCP port mapper.
 
 ---
 
 ## Key Components
 
-| Binary / File | Purpose |
+| Component | Purpose |
 | :--- | :--- |
-| **`dsh_agent.cpp` → `dsh-agent.exe`** | Single-file C++20 Win32 app: CLI (`ask`, `serve`, `harness`, `files`, `kobold`, `status`), OpenAI-compatible HTTP server (`:1145`, `/v1/chat/completions`, `/v1/responses`, `/api/files`), Win32 configuration GUI, KoboldCpp process supervisor, and TCP port mapper. |
-| **`dsh_desktop_import.cpp` → `dsh-desktop-import.exe`** | Extra standalone single-file C++20 converter: automatically searches your configured DeepSeek Harness directory & `$DSH_HOME` for the Electron **DeepSeek Desktop** profile, strips UI-only bundles/entries, normalizes OpenAI provider URLs, keeps credentials & non-UI bundles, initializes an official `headless` CLI profile, and validates it with `dsh --dump-config`. |
-| **`integrations/caller-skill/`** | Portable Skill & Python wrapper (`delegate.py`) for Antigravity and Codex to keep raw Harness logs out of cloud context. |
-| **`build.ps1`** | Zero-dependency MinGW-w64 static build script producing both standalone `.exe` binaries. |
+| **`dsh_agent.cpp` → `dsh-agent.exe`** | Single-file C++20 Win32 control plane: CLI (`ask`, `serve`, `harness`, `files`, `kobold`, `portmap`, `lan`, `status`), OpenAI-compatible HTTP + SSE server (`:1145`), Win32 configuration GUI (including **Import Desktop**), and KoboldCpp process supervisor. |
+| **`dsh_desktop_import.cpp` → `dsh-desktop-import.exe`** | Standalone single-file C++20 converter: automatically searches your configured DeepSeek Harness directory & `$DSH_HOME` for the Electron **DeepSeek Desktop** profile, backs up existing targets, initializes an official `headless` CLI profile, strips UI-only layers, normalizes OpenAI provider `/v1` URLs, preserves credentials & non-UI plugins, and validates with `dsh --dump-config`. |
+| **`integrations/caller-skill/`** | Universal `SKILL.md` + `plugin.json` + dual-mode `delegate.py` (supports both local CLI and remote LAN `:1145` HTTP, keeping raw Harness logs out of cloud context). |
+| **`build.ps1`** | Zero-dependency MinGW-w64 static build script compiling both standalone `.exe` files. |
 
 ---
 
 ## Quick Start
 
-Need full step-by-step walkthroughs? See the Quick-Start Guides:
+Full step-by-step tutorials in three languages:
 * **English**: [docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
 * **繁體中文**: [docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 * **日本語**: [docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 
 ### 1. Prerequisites
-* **Windows 10/11 (x64)**
-* **DeepSeek Harness** installed (e.g. `DeepSeek Harness.exe` + `resources\runtime\cli\bin\dsh.cmd`)
-* **MinGW-w64 (`g++.exe`)** to compile from source (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`)
-* *(Optional)* **KoboldCpp** (`koboldcpp.exe` + `.kcpps`) for local inference, and **Python 3.10+** for wrapper scripts and tests
+* **Windows 10/11 (x64)** on the GPU host *(remote LAN callers can be Windows, macOS, or Linux)*
+* **DeepSeek Harness** installed (`DeepSeek Harness.exe` + `resources\runtime\cli\bin\dsh.cmd`)
+* **MinGW-w64 (`g++.exe`)** if building from source (`winget install BrechtSanders.WinLibs.POSIX.UCRT`)
+* *(Optional)* **KoboldCpp** (`koboldcpp.exe` + `.kcpps`) for local inference, and **Python 3.10+** for `delegate.py` & tests
 
 ### 2. Download Prebuilt Binaries (Recommended) or Build from Source
+* **Download Windows x64 binaries** from [**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) (`AgentsLocalOutsourcing` bundle `.zip`, `dsh-agent.exe`, `dsh-desktop-import.exe`, and `SHA256SUMS.txt`).
+* **Or build both single-file executables yourself**:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+  ```
 
-* **Download prebuilt Windows x64 binaries** directly from [**GitHub Releases**](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) (`dsh-agent.exe`, `dsh-desktop-import.exe`, or the all-in-one `.zip` bundle with `SHA256SUMS.txt`).
-* **Or compile both single-file executables yourself**:
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-This compiles:
-* `dsh-agent.exe`
-* `dsh-desktop-import.exe`
-
-*(You can also pass `-Target agent` or `-Target import`.)*
-
-### 3. Configure & Import Your DeepSeek Desktop Profile
-1. Copy `agent.config.example.json` to `agent.config.json` (or launch `.\dsh-agent.exe` GUI and set your Harness path under the **Harness** tab).
-2. Run the standalone Desktop-to-CLI converter:
+### 3. Auto-Convert DeepSeek Desktop Config → CLI Profile
+1. Copy `agent.config.example.json` to `agent.config.json` (or open `.\dsh-agent.exe` GUI → **Harness** tab to set your Harness path).
+2. Run the standalone converter:
    ```powershell
-   # Preview what will be discovered and converted without modifying anything:
-   .\dsh-desktop-import.exe --dry-run
-
-   # Convert and import into your CLI profile (defaults to harness.profile or local-agent-cli):
-   .\dsh-desktop-import.exe
+   .\dsh-desktop-import.exe --dry-run   # Preview discovery & conversion safely
+   .\dsh-desktop-import.exe             # Convert, install non-UI deps, and validate
    ```
-   Or click **Import Desktop** directly inside `dsh-agent.exe` → **Harness** tab.
+   *(Or click **Import Desktop** directly inside `dsh-agent.exe` → **Harness** tab.)*
 
-### 4. Run Your First Local Task
+### 4. Delegate Your First Task (Local or LAN)
 ```powershell
-.\dsh-agent.exe ask --workspace "C:\path\to\repo" --detail final "Summarize the top-level directory structure."
+# Local CLI mode
+.\dsh-agent.exe ask --workspace "C:\path\to\repo" --detail final --effort low "Summarize the directory layout."
+
+# Universal Skill wrapper over LAN (from any OS)
+python .\integrations\caller-skill\scripts\delegate.py --url "http://192.168.1.50:1145" --api-key "YOUR_KEY" --task "Clean and summarize errors in the attached log" --file .\app.log
 ```
-
----
-
-## Usage Overview
-
-### CLI Commands (`dsh-agent.exe`)
-```powershell
-# Ask a question / delegate a task (no :1145 server required)
-dsh-agent.exe ask --workspace <DIR> --detail final --effort low "Inspect README and report key scripts"
-
-# Long prompts via stdin (safe for quotes, newlines, and Unicode)
-Get-Content task.txt -Raw | dsh-agent.exe ask --workspace <DIR> --detail json
-
-# Resume a previous Harness session
-dsh-agent.exe ask --workspace <DIR> --session <SESSION_ID> "Now run the unit tests"
-
-# Start the OpenAI-compatible HTTP & file transfer server on port 1145
-dsh-agent.exe serve --host 127.0.0.1 --port 1145
-
-# Pass commands directly to the installed DeepSeek Harness CLI
-dsh-agent.exe harness -- --profile local-agent-cli --help
-```
-
-### Desktop-to-CLI Importer (`dsh-desktop-import.exe`)
-```powershell
-dsh-desktop-import.exe [--harness PATH] [--profile NAME] [--dsh-home PATH] [--desktop-dir PATH]
-                       [--provider NAME] [--model ID] [--effort LEVEL]
-                       [--dry-run] [--json] [--update-config] [--no-v1-normalize]
-```
-* Searches `--desktop-dir`, `--dsh-home`, `%DSH_HOME%`, portable `.dsh` / `profiles/desktop` inside/beside the configured Harness directory, and `%USERPROFILE%\.dsh\profiles\desktop`.
-* Leaves the original Electron Desktop profile untouched and backs up any overwritten target profile under `profiles/.backups/`.
-* Strips `ui-*` / `dsh-client-ui-*` / `dsh-web-app` layers, keeps `agent-default-model`, `permission`, `llm-pi-ai`, non-UI bundles/dependencies, and re-enables `credentials`, `authorization`, and `deepseek-account` for CLI use.
-
-### HTTP API (Port `1145`)
-* `POST /v1/chat/completions` (plus `/v1/completions`, `/v1/responses`)
-* `PUT /api/files?name=input.bin` & `GET /api/files?path=...` (up to 64 MiB per file)
-* `GET /api/instructions`
-
-For detailed low-level Harness bridge notes, see [README-harness.txt](README-harness.txt).
 
 ---
 
 ## Testing
 
-All tests run against isolated temporary directories and local stubs (no real GPU/model calls required):
+All tests run in isolated temporary directories with local stubs (zero GPU or user-config side effects):
 ```powershell
 python tests/harness_bridge.py
 python tests/desktop_import.py
 python tests/performance_regression.py
 ```
 
----
-
-## Repository Structure
-
-```text
-.
-├── dsh_agent.cpp                 # Main control plane (CLI, HTTP server, GUI, Kobold supervisor)
-├── dsh_desktop_import.cpp        # Standalone Desktop-to-CLI config converter
-├── build.ps1                     # Static MinGW-w64 build script
-├── agent.config.example.json     # Sanitized configuration template
-├── disable-smartscreen.ps1       # Optional Windows SmartScreen helper
-├── README.md / README.zh-TW.md / README.ja.md
-├── README-harness.txt            # Detailed Harness bridge technical reference
-├── docs/
-│   ├── QUICKSTART.en.md
-│   ├── QUICKSTART.zh-TW.md
-│   └── QUICKSTART.ja.md
-├── integrations/
-│   └── caller-skill/             # Portable Skill + delegate.py wrapper for Antigravity / Codex
-├── skills/ & plugins/            # Sample legacy local-agent skills/plugins
-├── tests/                        # Automated integration & regression tests
-└── LICENSE                       # GNU GPL v3.0
-```
+For low-level Harness bridge notes, see [README-harness.txt](README-harness.txt).
 
 ---
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE) for details.
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE).

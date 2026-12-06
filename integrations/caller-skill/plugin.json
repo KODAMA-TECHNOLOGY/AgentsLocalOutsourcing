@@ -1,11 +1,11 @@
 {
   "name": "local-agent",
-  "displayName": "Local Agent Offload",
+  "displayName": "AgentsLocalOutsourcing (Local Agent Offload)",
   "version": "1.0.0",
-  "description": "Offload bounded file inspection, log triage, summarization, targeted edits, and routine checks to the local DeepSeek Harness agent (dsh-agent.exe) to save cloud tokens.",
+  "description": "AgentsLocalOutsourcing: offload bounded file inspection, database/log cleaning, summarization, targeted edits, and routine checks to a local or LAN DeepSeek Harness agent (dsh-agent.exe / :1145 HTTP) to save up to 95% cloud tokens.",
   "suggestedPrompts": [
     "Use local-agent to inspect and summarize this repository layout",
-    "Delegate log error triage to local-agent and report the summary",
+    "Delegate long log or database cleaning to local-agent and report the verified summary",
     "Ask local-agent to make a targeted edit to the specified file and verify it"
   ]
 }

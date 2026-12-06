@@ -1,14 +1,14 @@
-# Local Harness Bridge — Quick Start & User Guide (English)
+# AgentsLocalOutsourcing — Quick Start & User Guide (English)
 
 [README](../README.md) | **English** | [繁體中文](QUICKSTART.zh-TW.md) | [日本語](QUICKSTART.ja.md)
 
-This guide walks you through building **Local Harness Bridge** (`dsh-agent.exe` + `dsh-desktop-import.exe`), automatically converting your DeepSeek Desktop configuration into a headless CLI profile, wiring up KoboldCpp, and connecting cloud coding agents (Antigravity / Codex) to offload routine tasks.
+This guide walks you through building or downloading **AgentsLocalOutsourcing** (`dsh-agent.exe` + `dsh-desktop-import.exe`), converting your DeepSeek Desktop configuration into a headless CLI profile, deploying across your LAN, and connecting any Skill-capable cloud AI client to cut cloud token usage by up to 95%.
 
 ---
 
 ## Step 1: Download Prebuilt Binaries or Build from Source
 
-* **Option A (Fastest):** Download `local-harness-bridge-v1.0.0-win-x64.zip` (or individual `.exe` files) from [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/local-harness-bridge/releases/latest) and extract into a folder (e.g. `E:\Tools\local-harness-bridge`).
+* **Option A (Fastest):** Download `AgentsLocalOutsourcing-v1.0.0-win-x64.zip` (or individual `.exe` files) from [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) and extract into a folder (e.g. `E:\Tools\AgentsLocalOutsourcing`).
 * **Option B (Build yourself):** Make sure MinGW-w64 (`g++.exe`) is installed (`winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run:
 
 ```powershell
@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 You will have two standalone binaries with zero external runtime DLLs:
-* `dsh-agent.exe` — main CLI, OpenAI-compatible HTTP server (`:1145`), Win32 GUI, and KoboldCpp supervisor
+* `dsh-agent.exe` — main CLI, OpenAI-compatible LAN HTTP server (`:1145`), Win32 GUI, and KoboldCpp supervisor
 * `dsh-desktop-import.exe` — standalone DeepSeek Desktop → DeepSeek Harness CLI profile converter
 
 ---
@@ -58,17 +58,9 @@ DeepSeek Harness refuses to boot the `desktop` profile from the CLI (`error: pro
 
 You can also click **Import Desktop** directly inside `dsh-agent.exe` → **Harness** tab.
 
-### What `dsh-desktop-import.exe` Does
-1. Searches for your Desktop profile (`profiles/desktop/cordis.patch.yml` & `package.json`) across `--desktop-dir`, `--dsh-home`, `%DSH_HOME%`, portable `.dsh` / `dsh-home` / `data/.dsh` directories inside or beside your configured DeepSeek Harness folder, and `%USERPROFILE%\.dsh\profiles\desktop`.
-2. Backs up any existing target profile to `profiles/.backups/<profile>-<timestamp>/` without touching the original `desktop` profile.
-3. Initializes the target profile from the official `headless` template (`dsh <profile> --from-default-profile headless --help`).
-4. Strips UI-only bundles (`@deepseek-ai/dsh-web-app`, etc.) and UI entries (`ui-*`, `@deepseek-ai/dsh-client-ui-*`) while keeping `agent-default-model`, `permission`, `llm-pi-ai`, non-UI bundles, and plugin `dependencies` (running `dsh plugin --profile <profile> install` when needed).
-5. Normalizes bare `http(s)://host:port` `openai-completions` `baseURL` entries to end in `/v1` (disable with `--no-v1-normalize`) and re-enables `credentials`, `authorization`, and `deepseek-account` for CLI execution.
-6. Validates the final composed config using `dsh --profile <profile> --dump-config`.
-
 ---
 
-## Step 4: Verify CLI Delegation Directly
+## Step 4: Verify Local Delegation Directly
 
 Run a quick read-only test:
 
@@ -90,61 +82,74 @@ To continue a prior session (using the exact `session` ID returned by Harness):
 
 ---
 
-## Step 5: Connect Cloud Agents (Antigravity & Codex)
+## Step 5: Connect ANY Skill-Capable Agent Client
 
-Use the portable caller skill inside `integrations/caller-skill/` so your cloud agent invokes `delegate.py` instead of leaking raw Harness event streams into cloud context.
+Because `integrations/caller-skill/` is built on standard `SKILL.md` + zero-dependency Python (`delegate.py`), **in theory it works with any agent client that supports custom Skills or custom shell/HTTP tools**:
 
-### For Antigravity
-1. Copy `integrations/caller-skill/` into `%USERPROFILE%\.gemini\config\plugins\local-agent\`:
-   ```text
-   %USERPROFILE%\.gemini\config\plugins\local-agent\
-   ├── plugin.json
-   └── skills\local-agent\
-       ├── SKILL.md
-       └── scripts\delegate.py
+* **Codex**: Copy `integrations/caller-skill/SKILL.md` + `scripts/` to `%USERPROFILE%\.codex\skills\local-agent\` (or run `.\dsh-agent.exe codex-skill --install`).
+* **Antigravity**: Copy `integrations/caller-skill/` to `%USERPROFILE%\.gemini\config\plugins\local-agent\`.
+* **Claude Code / Gemini CLI / OpenCode / Roo Code / Cline / Cursor / Windsurf**: Load `integrations/caller-skill/SKILL.md` as a custom Skill or paste it into your project rules (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`, `AGENTS.md`), making sure `delegate.py` is reachable.
+* **Custom Agents**: Either shell out to `delegate.py` or call `http://<HOST>:1145/v1/chat/completions` directly.
+
+*(For local CLI mode, add `dsh-agent.exe`'s folder to `PATH` or set `LOCAL_AGENT_EXE`.)*
+
+---
+
+## Step 6: LAN Deployment & Remote Multi-Machine Calling
+
+Run `AgentsLocalOutsourcing` on one GPU workstation and call it from MacBooks, laptops, Linux machines, or CI nodes across your local network:
+
+### On the Windows GPU Host
+1. List your LAN IPv4 addresses:
+   ```powershell
+   .\dsh-agent.exe lan
    ```
-2. Add the folder containing `dsh-agent.exe` to your Windows `PATH` (or set the `LOCAL_AGENT_EXE` environment variable to the full path of `dsh-agent.exe`).
+2. Start the authenticated HTTP server on all interfaces (`0.0.0.0:1145`):
+   ```powershell
+   .\dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_STRONG_SECRET
+   ```
+   *(Binding to `0.0.0.0` requires `--api-key` or `server.api_key` unless `allow_no_auth_on_lan: true` is set in `agent.config.json`. Ensure Windows Firewall permits inbound TCP port `1145` on your Private/LAN profile.)*
+3. *(Optional)* Forward additional internal TCP services across the LAN using `.\dsh-agent.exe portmap`.
 
-### For Codex
-Copy `integrations/caller-skill/SKILL.md` and `integrations/caller-skill/scripts/` into `%USERPROFILE%\.codex\skills\local-agent\` (or run `.\dsh-agent.exe codex-skill --install` for the built-in template).
+### On Any Remote LAN Client (macOS / Linux / Windows)
+1. **Call via the Skill wrapper (`delegate.py`)**—no local GPU or Harness needed:
+   ```bash
+   python delegate.py --url "http://192.168.1.50:1145" --api-key "YOUR_STRONG_SECRET" \
+     --file ./huge_dataset.csv \
+     --task "Count malformed rows, list top 5 errors with line numbers, and write cleaned.csv"
+   ```
+   Or set environment variables `LOCAL_AGENT_URL` and `LOCAL_AGENT_API_KEY`.
+2. **Or call the HTTP / File Transfer API directly (up to 64 MiB per file)**:
+   ```powershell
+   .\dsh-agent.exe files put .\data.bin data.bin --url http://192.168.1.50:1145
+   .\dsh-agent.exe files get ".local-agent/outputs/task-xxx/result.bin" .\result.bin --url http://192.168.1.50:1145
+   ```
+   ```json
+   POST http://192.168.1.50:1145/v1/chat/completions
+   Headers: Authorization: Bearer YOUR_STRONG_SECRET   (or X-API-Key: YOUR_STRONG_SECRET)
+   {
+     "model": "local-agent",
+     "messages": [{"role": "user", "content": "Inspect the uploaded file"}],
+     "files": [".local-agent/uploads/data.bin"],
+     "reasoning_effort": "low",
+     "stream": false
+   }
+   ```
 
 ---
 
 ## Best Practices for Quantized Local Models
 
 * **Keep tasks narrow and explicit**: Specify exact target files, `grep` patterns, allowed edits, and acceptance checks. Avoid open-ended instructions like `"including but not limited to..."` on large files—narrow instructions finish fast and stay well under timeout.
-* **Serialize calls**: One local GPU runs one model instance; dispatch one delegated task at a time.
+* **Serialize calls**: One local GPU runs one model instance; dispatch one delegated task at a time (incoming `:1145` requests are queued automatically).
 * **Default to `--effort low --detail final`**: Increase to `--detail tools` only when diagnosing a failure.
 * **Verify before trusting**: Check `ok`, `error`, exit status, and spot-check reported line numbers, diffs, or test outputs on the cloud agent side.
-
----
-
-## LAN / HTTP API Quick Reference (Port `1145`)
-
-Start the server (`dsh-agent.exe serve --host 0.0.0.0 --port 1145 --api-key YOUR_SECRET`):
-* **Upload an input file (max 64 MiB):**
-  ```powershell
-  .\dsh-agent.exe files put .\data.bin data.bin --url http://127.0.0.1:1145
-  ```
-* **Run a task over HTTP:**
-  ```json
-  POST http://127.0.0.1:1145/v1/chat/completions
-  {
-    "messages": [{"role": "user", "content": "Inspect the uploaded file"}],
-    "files": [".local-agent/uploads/data.bin"],
-    "reasoning_effort": "low",
-    "stream": false
-  }
-  ```
-* **Download a generated deliverable:**
-  ```powershell
-  .\dsh-agent.exe files get ".local-agent/outputs/task-xxx/result.bin" .\result.bin --url http://127.0.0.1:1145
-  ```
 
 ---
 
 ## Troubleshooting
 
 * **`profile "desktop" is managed exclusively by the Electron application`**: You passed `desktop` as `harness.profile`. Run `dsh-desktop-import.exe` to generate `local-agent-cli` and use that profile instead.
+* **`LAN bind requires server.api_key`**: You started `serve --host 0.0.0.0` without an API key. Pass `--api-key <SECRET>` or configure `server.api_key` in `agent.config.json`.
 * **Task timed out**: The prompt was likely too broad for a large file. Narrow the search pattern, line range, or file list and retry once.
-* **Port `5001` vs `1145`**: Port `5001` belongs to KoboldCpp; port `1145` belongs to `dsh-agent.exe serve`. Note that `dsh-agent.exe ask` works directly without running `serve`.
+* **Port `5001` vs `1145`**: Port `5001` belongs to KoboldCpp; port `1145` belongs to `dsh-agent.exe serve`. Note that local `dsh-agent.exe ask` works directly without running `serve`.
