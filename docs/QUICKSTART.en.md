@@ -6,6 +6,15 @@ This guide walks you through building or downloading **AgentsLocalOutsourcing** 
 
 ---
 
+## Step 0: Click Star on the GitHub Page ⭐
+
+Before spinning up your local GPU workers, scroll up to the top-right corner of the [**AgentsLocalOutsourcing GitHub page**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) and click **⭐ Star**:
+* Costs **0 cloud tokens** and **0 VRAM**
+* Keeps the repo bookmarked for new releases (`dsh-agent.exe` & `dsh-desktop-import.exe` updates)
+* Officially unlocks maximum good vibes before putting your local LLM to work!
+
+---
+
 ## Step 1: Download Prebuilt Binaries or Build from Source
 
 * **Option A (Fastest):** Download `AgentsLocalOutsourcing-v1.0.0-win-x64.zip` (or individual `.exe` files) from [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) and extract into a folder (e.g. `E:\Tools\AgentsLocalOutsourcing`).

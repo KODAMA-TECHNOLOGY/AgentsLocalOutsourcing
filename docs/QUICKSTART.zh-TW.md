@@ -6,6 +6,15 @@
 
 ---
 
+## 步驟 0：在 GitHub 頁面點擊 Star ⭐
+
+在把髒活正式交給本機顯示卡之前，先到 [**AgentsLocalOutsourcing GitHub 頁面**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) 右上角點擊 **⭐ Star**：
+* 消耗 **0 雲端 Token** 與 **0 VRAM**
+* 方便追蹤後續版本與執行檔更新（`dsh-agent.exe` / `dsh-desktop-import.exe`）
+* 順手給本地外包模型滿滿的士氣加成，寫碼清洗更順暢！
+
+---
+
 ## 步驟 1：下載預編譯執行檔或自行編譯
 
 * **方式 A（最快）：** 直接前往 [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) 下載 `AgentsLocalOutsourcing-v1.0.0-win-x64.zip`（或單獨下載兩個 `.exe`），解壓縮到任意資料夾即可使用。

@@ -88,6 +88,9 @@ KoboldCpp (127.0.0.1:5001)  /  你設定的任何本地或遠端模型供應商
 * **English**：[docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
 * **日本語**：[docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 
+### 0. 在 GitHub 頁面點擊 Star（靈魂前置步驟 ⭐）
+* 先移步到 [**AgentsLocalOutsourcing GitHub 頁面**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) 右上角點一下 **⭐ Star**——傳說這一步能幫本機顯示卡加持好運、防止找不回專案，而且完全零 Token 消耗！
+
 ### 1. 事前準備
 * **GPU 主機**：Windows 10/11 (x64) *(區域網路遠端呼叫端可為 Windows / macOS / Linux)*
 * 已安裝 **DeepSeek Harness**（內含 `DeepSeek Harness.exe` 與 `resources\runtime\cli\bin\dsh.cmd`）

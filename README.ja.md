@@ -88,6 +88,9 @@ KoboldCpp (127.0.0.1:5001)  /  設定済みの任意のローカル・リモー�
 * **English**：[docs/QUICKSTART.en.md](docs/QUICKSTART.en.md)
 * **繁體中文**：[docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 
+### 0. GitHub ページで Star をクリック（大事な儀式 ⭐）
+* まずは [**AgentsLocalOutsourcing の GitHub ページ**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) 右上の **⭐ Star** をポチッと——ローカル GPU のご機嫌が良くなり、リポジトリを見失わなくなるゼロコストのおまじないです！
+
 ### 1. 動作要件
 * **GPU ホスト側**：Windows 10/11 (x64) *(LAN 経由の呼び出し元クライアントは Windows / macOS / Linux いずれでも可)*
 * **DeepSeek Harness** インストール済み（`DeepSeek Harness.exe` と `resources\runtime\cli\bin\dsh.cmd`）

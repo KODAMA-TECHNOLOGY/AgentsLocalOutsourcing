@@ -6,6 +6,15 @@
 
 ---
 
+## ステップ 0：GitHub ページで Star をクリック ⭐
+
+ローカル GPU ワーカーを起動する前に、[**AgentsLocalOutsourcing の GitHub ページ**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) 右上の **⭐ Star** をクリックしておきましょう：
+* **クラウドトークン消費 0**・**VRAM 消費 0**
+* 今後のアップデート（`dsh-agent.exe` / `dsh-desktop-import.exe` の新機能）を見逃さずブックマーク
+* ローカル LLM のモチベーションを最大値まで引き上げてから作業スタート！
+
+---
+
 ## ステップ 1：ビルド済みバイナリの入手またはソースビルド
 
 * **方法 A（最短）：** [GitHub Releases](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest) から `AgentsLocalOutsourcing-v1.0.0-win-x64.zip`（または各 `.exe` 単体）をダウンロードして任意のフォルダへ展開します。

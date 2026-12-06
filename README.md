@@ -88,6 +88,9 @@ Full step-by-step tutorials in three languages:
 * **繁體中文**: [docs/QUICKSTART.zh-TW.md](docs/QUICKSTART.zh-TW.md)
 * **日本語**: [docs/QUICKSTART.ja.md](docs/QUICKSTART.ja.md)
 
+### 0. Click Star on GitHub (Crucial Step ⭐)
+* Head to the top-right corner of the [**AgentsLocalOutsourcing GitHub page**](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing) and click **⭐ Star**—legend has it this gives your local GPU a morale buff and keeps you from losing the repo!
+
 ### 1. Prerequisites
 * **Windows 10/11 (x64)** on the GPU host *(remote LAN callers can be Windows, macOS, or Linux)*
 * **DeepSeek Harness** installed (`DeepSeek Harness.exe` + `resources\runtime\cli\bin\dsh.cmd`)
