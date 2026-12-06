@@ -6,6 +6,12 @@
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
 [![Release](https://img.shields.io/github/v/release/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing)](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest)
 
+> [!TIP]
+> **For Humans — Quick Start (Before Everything Else):**
+> Open your AI Agent (Codex, Antigravity, Claude Code, Cursor, etc.) and tell it:
+>
+> `"Install and deploy your outsourcing worker skill from https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing"`
+
 **Stop burning expensive cloud frontier tokens on grunt work.**
 **AgentsLocalOutsourcing** turns your local GPU & local LLM into an autonomous subcontracting worker pool for cloud coding agents—combining a lightweight C++20 control plane (`dsh-agent.exe`), an OpenAI-compatible LAN server (`:1145`), and a standalone DeepSeek Desktop-to-CLI profile converter (`dsh-desktop-import.exe`).
 

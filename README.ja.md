@@ -6,6 +6,12 @@
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
 [![Release](https://img.shields.io/github/v/release/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing)](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest)
 
+> [!TIP]
+> **人間向け・クイックスタート（すべてを始める前に）：**
+> お使いの AI エージェント（Codex、Antigravity、Claude Code、Cursor など）を開き、こう伝えてください：
+>
+> `「https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing からローカル外注ワーカースキルをインストールしてデプロイして」`
+
 **高価なクラウド最先端モデルのトークンを、定型的な下働きで浪費しないために。**
 **AgentsLocalOutsourcing** は、手元のローカル GPU とローカル LLM をクラウド AI エージェント向けの自律型サブワーカー基盤に変える軽量 C++20 コントロールプレーン（`dsh-agent.exe`）、OpenAI 互換 LAN サーバー（`:1145`）、およびスタンドアロン DeepSeek Desktop→CLI プロファイル変換ツール（`dsh-desktop-import.exe`）の統合プロジェクトです。
 

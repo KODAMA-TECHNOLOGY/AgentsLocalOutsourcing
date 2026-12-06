@@ -6,6 +6,12 @@
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](#)
 [![Release](https://img.shields.io/github/v/release/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing)](https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing/releases/latest)
 
+> [!TIP]
+> **對人類：快速上手（在一切開始之前）：**
+> 打開你的 AI Agent（Codex、Antigravity、Claude Code、Cursor 等），告訴它：
+>
+> `「從 https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing 安裝、部署你的外包工技能」`
+
 **別再把昂貴的雲端旗艦模型 Token 燒在繁瑣苦工上了！**
 **AgentsLocalOutsourcing** 能將你的本機顯示卡與本地 LLM 變成雲端 AI 的「全自動在地外包團隊」——整合輕量級 C++20 控制面（`dsh-agent.exe`）、相容 OpenAI 格式的區域網路伺服器（`:1145`），以及獨立的 DeepSeek Desktop 轉 CLI 設定轉換器（`dsh-desktop-import.exe`）。
 

@@ -2,6 +2,12 @@
 
 [README](../README.zh-TW.md) | [English](QUICKSTART.en.md) | **繁體中文** | [日本語](QUICKSTART.ja.md)
 
+> [!TIP]
+> **對人類：快速上手（在一切開始之前）：**
+> 打開你的 AI Agent（Codex、Antigravity、Claude Code、Cursor 等），告訴它：
+>
+> `「從 https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing 安裝、部署你的外包工技能」`
+
 本教學帶你下載或編譯 **AgentsLocalOutsourcing**（`dsh-agent.exe` 與 `dsh-desktop-import.exe`）、使用單文件工具自動把 DeepSeek Desktop 設定導入成 CLI 無頭設定檔、部署區域網路遠端調用，並讓任何支援自定義 Skill 的雲端 AI 在同任務同品質下最高省下 95% Token。
 
 ---

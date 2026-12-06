@@ -2,6 +2,12 @@
 
 [README](../README.md) | **English** | [繁體中文](QUICKSTART.zh-TW.md) | [日本語](QUICKSTART.ja.md)
 
+> [!TIP]
+> **For Humans — Quick Start (Before Everything Else):**
+> Open your AI Agent (Codex, Antigravity, Claude Code, Cursor, etc.) and tell it:
+>
+> `"Install and deploy your outsourcing worker skill from https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing"`
+
 This guide walks you through building or downloading **AgentsLocalOutsourcing** (`dsh-agent.exe` + `dsh-desktop-import.exe`), converting your DeepSeek Desktop configuration into a headless CLI profile, deploying across your LAN, and connecting any Skill-capable cloud AI client to cut cloud token usage by up to 95%.
 
 ---

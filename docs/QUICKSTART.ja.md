@@ -2,6 +2,12 @@
 
 [README](../README.ja.md) | [English](QUICKSTART.en.md) | [繁體中文](QUICKSTART.zh-TW.md) | **日本語**
 
+> [!TIP]
+> **人間向け・クイックスタート（すべてを始める前に）：**
+> お使いの AI エージェント（Codex、Antigravity、Claude Code、Cursor など）を開き、こう伝えてください：
+>
+> `「https://github.com/KODAMA-TECHNOLOGY/AgentsLocalOutsourcing からローカル外注ワーカースキルをインストールしてデプロイして」`
+
 このガイドでは、**AgentsLocalOutsourcing**（`dsh-agent.exe` + `dsh-desktop-import.exe`）の入手・ビルドから、DeepSeek Desktop 設定の CLI 自動変換、LAN 内デプロイとリモート呼び出し、そしてカスタム Skill 対応のあらゆるエージェントクライアントから最大 95% のトークンを削減する運用方法までを解説します。
 
 ---
